@@ -10,6 +10,7 @@ import {
   useRef,
 } from "react"
 import { ReplayAttachment } from "./replay-attachment"
+import { useStableAttachmentUrl } from "./stable-attachment-url"
 import type { SharedBugReport } from "./types"
 
 interface BugReportCanvasProps {
@@ -39,6 +40,7 @@ export const BugReportCanvas = forwardRef<PlaybackHandle, BugReportCanvasProps>(
       data.attachmentType === "screenshot" && Boolean(data.attachmentUrl)
     const showReplay =
       data.attachmentType === "replay" && Boolean(data.attachmentUrl)
+    const attachmentUrl = useStableAttachmentUrl(data.attachmentUrl)
     const metadataDurationMs = getMetadataDurationMs(data.metadata)
     const isPrimingDurationRef = useRef(false)
 
@@ -140,7 +142,7 @@ export const BugReportCanvas = forwardRef<PlaybackHandle, BugReportCanvasProps>(
               preload="metadata"
               // A video element is a PlaybackHandle.
               ref={ref as Ref<HTMLVideoElement>}
-              src={data.attachmentUrl ?? undefined}
+              src={attachmentUrl}
             />
           ) : showReplay ? (
             <ReplayAttachment
@@ -153,7 +155,7 @@ export const BugReportCanvas = forwardRef<PlaybackHandle, BugReportCanvasProps>(
             <InteractiveImageViewer
               alt={data.title ?? "Bug report attachment"}
               compact={compact}
-              src={data.attachmentUrl ?? ""}
+              src={attachmentUrl ?? ""}
             />
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background/50 p-8 text-muted-foreground">
